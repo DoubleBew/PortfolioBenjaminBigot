@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Phone, Mail, Compass, Instagram, Globe, MessageSquare } from 'lucide-react';
 import { translate, type Language } from './translations';
 import { countryViews, worldCountryShapes } from './mapData';
+import { getStadiumPhoto } from './stadiumPhotos';
 
 const FRANCE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='100' height='200' fill='#0055a4'/><rect x='100' width='100' height='200' fill='#fff'/><rect x='200' width='100' height='200' fill='#ef4135'/></svg>";
 const CHILE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='300' height='100' fill='#fff'/><rect y='100' width='300' height='100' fill='#d52b1e'/><rect width='100' height='100' fill='#0039a6'/><polygon fill='#fff' points='50,20 56.74,40.73 78.53,40.73 60.9,53.54 67.63,74.27 50,61.46 32.37,74.27 39.1,53.54 21.47,40.73 43.26,40.73'/></svg>";
@@ -365,6 +366,27 @@ export default function App() {
       })}
     </svg>
   );
+
+  const renderStadiumPhoto = (stadiumName: string) => {
+    const photo = getStadiumPhoto(stadiumName);
+    if (!photo) return null;
+
+    return (
+      <figure className="mb-3 overflow-hidden rounded-lg border border-violet-400/20">
+        <img
+          key={stadiumName}
+          src={photo.src}
+          alt={stadiumName}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="aspect-[16/9] w-full object-cover"
+        />
+        <figcaption className="bg-[#0f1021] px-2 py-1 text-right text-[10px] text-[#8e7dae]">
+          Photo : <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Wikimedia Commons</a>
+        </figcaption>
+      </figure>
+    );
+  };
 
   const renderStadiumMap = (expanded = false) => (
     <div
@@ -1005,6 +1027,7 @@ const appContent = (
         ))}
       </select>
       <div className="mt-3 rounded-lg border border-violet-400/20 bg-[#0f1021] p-3" aria-live="polite">
+        {renderStadiumPhoto(visitedStadiums[selectedStadium].name)}
         <p className="text-xs font-bold leading-snug text-white">{visitedStadiums[selectedStadium].name}</p>
         <p className="mt-1 text-[11px] text-[#c4b5d9]">{visitedStadiums[selectedStadium].city} · {visitedStadiums[selectedStadium].country}</p>
       </div>
@@ -1282,7 +1305,9 @@ const appContent = (
               <option key={stadium.name} value={index}>{stadium.name} — {stadium.city}</option>
             ))}
           </select>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-violet-400/20 bg-[#0f1021] p-3" aria-live="polite">
+          <div className="mt-3 rounded-lg border border-violet-400/20 bg-[#0f1021] p-3" aria-live="polite">
+            {renderStadiumPhoto(visitedStadiums[selectedStadium].name)}
+            <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-bold leading-snug text-white">{visitedStadiums[selectedStadium].name}</p>
               <p className="mt-1 text-xs text-[#c4b5d9]">{visitedStadiums[selectedStadium].city} · {visitedStadiums[selectedStadium].country}</p>
@@ -1291,6 +1316,7 @@ const appContent = (
               <span className="inline-block h-2 w-2 rounded-full border border-white bg-red-500" />
               {visitedStadiums.length} {translate('stades visités', language)}
             </p>
+            </div>
           </div>
         </section>
       </div>
