@@ -13,7 +13,9 @@ export const stadiumPhotoFiles: Record<string, string> = {
   'Estadio Bicentenario de La Florida': 'Estadio_Municipal.jpg',
   'Estadio Municipal de La Cisterna': 'Estadio_La_Cisterna.JPG',
   'Estadio Zorros del Desierto': 'Estadiozorrosdeldesierto2017-01.jpg',
-  'Stadion Bâlgarska Armija': 'New_Bulgarian_Army_Stadium_31-10-2026.jpg',
+  'Stadion Bâlgarska Armija': 'Balgarska_Armija_2017.jpg',
+  'Stade Marie-Marvingt': 'Stade_le_mans.jpg',
+  'Stade du Hazé': 'Stade_du_Hazé_Flers_Orne.jpg',
   'Stadio Giuseppe Meazza': 'San_Siro_(15817752319).jpg',
 };
 
