@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Phone, Mail, Compass, Instagram, Globe, MessageSquare } from 'lucide-react';
 import { translate, type Language } from './translations';
+import { countryViews, worldCountryShapes } from './mapData';
 
 const FRANCE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='100' height='200' fill='#0055a4'/><rect x='100' width='100' height='200' fill='#fff'/><rect x='200' width='100' height='200' fill='#ef4135'/></svg>";
 const CHILE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='300' height='100' fill='#fff'/><rect y='100' width='300' height='100' fill='#d52b1e'/><rect width='100' height='100' fill='#0039a6'/><polygon fill='#fff' points='50,20 56.74,40.73 78.53,40.73 60.9,53.54 67.63,74.27 50,61.46 32.37,74.27 39.1,53.54 21.47,40.73 43.26,40.73'/></svg>";
@@ -184,10 +185,11 @@ export default function App() {
   const diplomaPopoverRef = useRef<HTMLDivElement | null>(null);
   const [selectedStadium, setSelectedStadium] = useState(0);
   const [isStadiumMapExpanded, setIsStadiumMapExpanded] = useState(false);
-  const [stadiumMapView, setStadiumMapView] = useState<'world' | 'santiago'>('world');
+  const [stadiumMapView, setStadiumMapView] = useState<string>('world');
+  const [hoveredCountry, setHoveredCountry] = useState<string | null>(null);
   const [stadiumMapZoom, setStadiumMapZoom] = useState(1);
   const [stadiumMapOffset, setStadiumMapOffset] = useState({ x: 0, y: 0 });
-  const stadiumMapDrag = useRef<{ pointerId: number; x: number; y: number; offsetX: number; offsetY: number } | null>(null);
+  const stadiumMapDrag = useRef<{ pointerId: number; x: number; y: number; offsetX: number; offsetY: number; captured: boolean } | null>(null);
   const stadiumMapViewport = useRef<HTMLDivElement | null>(null);
   const localizeNode = (node: React.ReactNode): React.ReactNode => {
     if (typeof node === 'string') return translate(node, language);
@@ -256,8 +258,12 @@ export default function App() {
   const truncateDescription = (description: string) =>
     description.length > 40 ? `${description.slice(0, 37)}...` : description;
 
+  const stadiumMapMaxZoom = stadiumMapView === 'world' ? 8 : 12;
+
   const zoomStadiumMap = (direction: 1 | -1) => {
-    const nextZoom = Math.min(4, Math.max(1, stadiumMapZoom + direction * 0.5));
+    const factor = direction === 1 ? 1.5 : 1 / 1.5;
+    const rawZoom = Math.min(stadiumMapMaxZoom, Math.max(1, stadiumMapZoom * factor));
+    const nextZoom = rawZoom < 1.05 ? 1 : rawZoom;
     setStadiumMapZoom(nextZoom);
     if (nextZoom === 1) {
       setStadiumMapOffset({ x: 0, y: 0 });
@@ -276,28 +282,34 @@ export default function App() {
     }
   };
 
-  const switchStadiumMapView = () => {
-    setStadiumMapView((currentView) => currentView === 'world' ? 'santiago' : 'world');
+  const showStadiumMapView = (view: string) => {
+    setStadiumMapView(view);
+    setHoveredCountry(null);
     setStadiumMapZoom(1);
     setStadiumMapOffset({ x: 0, y: 0 });
   };
 
   const startStadiumMapDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (stadiumMapZoom <= 1 || event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
     stadiumMapDrag.current = {
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       offsetX: stadiumMapOffset.x,
       offsetY: stadiumMapOffset.y,
+      captured: false,
     };
   };
 
   const moveStadiumMap = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = stadiumMapDrag.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    // La capture n'est activee qu'apres un vrai deplacement, pour ne pas bloquer le clic sur un pays
+    if (!drag.captured) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4) return;
+      drag.captured = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     setStadiumMapOffset({
       x: Math.max(
         -event.currentTarget.clientWidth * (stadiumMapZoom - 1) / 2,
@@ -318,6 +330,40 @@ export default function App() {
     }
   };
 
+  const renderCountryHighlights = (interactive: boolean) => (
+    <svg viewBox="0 0 1000 500" className={`absolute inset-0 h-full w-full ${interactive ? '' : 'pointer-events-none'}`} aria-hidden={!interactive}>
+      {Object.entries(worldCountryShapes).map(([country, path]) => {
+        const hovered = interactive && hoveredCountry === country;
+        return (
+          <g
+            key={country}
+            role={interactive ? 'button' : undefined}
+            tabIndex={interactive ? 0 : undefined}
+            aria-label={interactive ? `${translate(country, language)} : ${translate('afficher la carte du pays', language)}` : undefined}
+            className={interactive ? 'cursor-pointer outline-none' : undefined}
+            onPointerEnter={interactive ? () => setHoveredCountry(country) : undefined}
+            onPointerLeave={interactive ? () => setHoveredCountry(null) : undefined}
+            onFocus={interactive ? () => setHoveredCountry(country) : undefined}
+            onBlur={interactive ? () => setHoveredCountry(null) : undefined}
+            onClick={interactive ? () => showStadiumMapView(country) : undefined}
+            onKeyDown={interactive ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showStadiumMapView(country); } } : undefined}
+          >
+            <path
+              d={path}
+              fillRule="evenodd"
+              fill={hovered ? '#a78bfa' : '#6d3fb5'}
+              stroke={hovered ? '#fbbf24' : '#d8b4fe'}
+              strokeWidth={hovered ? 1.8 : 1}
+              strokeLinejoin="round"
+              style={{ transition: 'fill 150ms, stroke 150ms', filter: hovered ? 'drop-shadow(0 0 4px rgba(251,191,36,0.8))' : undefined }}
+            />
+            {interactive && <path d={path} fillRule="evenodd" fill="transparent" stroke="transparent" strokeWidth={4} pointerEvents="all" />}
+          </g>
+        );
+      })}
+    </svg>
+  );
+
   const renderStadiumMap = (expanded = false) => (
     <div
       ref={expanded ? stadiumMapViewport : undefined}
@@ -333,110 +379,53 @@ export default function App() {
         <div
           className="absolute inset-0"
           style={{
-            transform: `translate(${stadiumMapOffset.x}px, ${stadiumMapOffset.y}px) scale(${stadiumMapView === 'santiago' ? stadiumMapZoom / (2 ** Math.floor(Math.log2(stadiumMapZoom))) : stadiumMapZoom})`,
+            transform: `translate(${stadiumMapOffset.x}px, ${stadiumMapOffset.y}px) scale(${stadiumMapZoom})`,
             transformOrigin: 'center',
           }}
         >
           {stadiumMapView === 'world' ? (
-            <img src="/world-map.svg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />
-          ) : (() => {
-            const viewport = stadiumMapViewport.current;
-            const width = viewport?.clientWidth ?? 1024;
-            const height = viewport?.clientHeight ?? 512;
-            const tileZoom = 12 + Math.floor(Math.log2(stadiumMapZoom));
-            const worldSize = 256 * 2 ** tileZoom;
-            const centerLat = -33.50808;
-            const centerLon = -70.616905;
-            const centerX = ((centerLon + 180) / 360) * worldSize;
-            const centerY = (1 - Math.asinh(Math.tan(centerLat * Math.PI / 180)) / Math.PI) / 2 * worldSize;
-            const scale = stadiumMapZoom / (2 ** Math.floor(Math.log2(stadiumMapZoom)));
-            const mapCenterX = centerX - stadiumMapOffset.x / scale;
-            const mapCenterY = centerY - stadiumMapOffset.y / scale;
-            const minTileX = Math.floor((mapCenterX - width / (2 * scale)) / 256) - 1;
-            const maxTileX = Math.floor((mapCenterX + width / (2 * scale)) / 256) + 1;
-            const minTileY = Math.floor((mapCenterY - height / (2 * scale)) / 256) - 1;
-            const maxTileY = Math.floor((mapCenterY + height / (2 * scale)) / 256) + 1;
-            const tileCount = 2 ** tileZoom;
-            const tiles: React.ReactNode[] = [];
+            <>
+              <img src="/world-map.svg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />
+              {renderCountryHighlights(true)}
+            </>
+          ) : countryViews[stadiumMapView] ? (
+            <>
+              <img
+                key={stadiumMapView}
+                src={countryViews[stadiumMapView].image}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="map-zoom-enter absolute inset-0 h-full w-full select-none"
+              />
+              {visitedStadiums.map((stadium, index) => ({ stadium, index })).filter(({ stadium }) => stadium.country === stadiumMapView).map(({ stadium, index }) => {
+                const view = countryViews[stadiumMapView];
+                const pixelsPerDegree = 500 / view.height;
+                const x = 500 + (stadium.lon - view.lon) * pixelsPerDegree * Math.cos(view.lat * Math.PI / 180);
+                const y = 250 - (stadium.lat - view.lat) * pixelsPerDegree;
 
-            for (let tileX = minTileX; tileX <= maxTileX; tileX += 1) {
-              for (let tileY = minTileY; tileY <= maxTileY; tileY += 1) {
-                if (tileY < 0 || tileY >= tileCount) continue;
-                const wrappedTileX = ((tileX % tileCount) + tileCount) % tileCount;
-                tiles.push(
-                  <img
-                    key={`${tileZoom}-${tileX}-${tileY}`}
-                    src={`https://tile.openstreetmap.org/${tileZoom}/${wrappedTileX}/${tileY}.png`}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="absolute h-64 w-64 max-w-none"
-                    style={{ left: width / 2 + tileX * 256 - centerX, top: height / 2 + tileY * 256 - centerY }}
-                  />,
+                return (
+                  <button
+                    key={stadium.name}
+                    type="button"
+                    onClick={() => setSelectedStadium(index)}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    aria-label={`${stadium.name}, ${stadium.city}, ${stadium.country}`}
+                    aria-pressed={selectedStadium === index}
+                    title={`${stadium.name} - ${stadium.city}`}
+                    className="map-zoom-enter absolute z-10 flex h-5 w-5 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                    style={{
+                      left: `${x / 10}%`,
+                      top: `${y / 5}%`,
+                      transform: `translate(-50%, -50%) scale(${1 / stadiumMapZoom})`,
+                    }}
+                  >
+                    <span className={`block rounded-full border-white shadow-[0_0_4px_rgba(0,0,0,0.8)] transition-all duration-200 ${selectedStadium === index ? 'h-3.5 w-3.5 border-2 bg-red-500 ring-2 ring-yellow-300' : 'h-2.5 w-2.5 border bg-red-500 ring-1 ring-black/60 hover:scale-125'}`} />
+                  </button>
                 );
-              }
-            }
-
-            return (
-              <>
-                {tiles}
-                {visitedStadiums.filter((stadium) => stadium.city.includes('Santiago')).map((stadium) => {
-                  const latitude = stadium.lat * Math.PI / 180;
-                  const stadiumX = ((stadium.lon + 180) / 360) * worldSize;
-                  const stadiumY = (1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2 * worldSize;
-                  const stadiumIndex = visitedStadiums.indexOf(stadium);
-
-                  return (
-                    <button
-                      key={stadium.name}
-                      type="button"
-                      onClick={() => setSelectedStadium(stadiumIndex)}
-                      onPointerDown={(event) => event.stopPropagation()}
-                      aria-label={`${stadium.name}, ${stadium.city}, ${stadium.country}`}
-                      aria-pressed={selectedStadium === stadiumIndex}
-                      title={`${stadium.name} - ${stadium.city}`}
-                      className="group absolute z-10 flex h-4 w-4 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                      style={{
-                        left: width / 2 + stadiumX - centerX,
-                        top: height / 2 + stadiumY - centerY,
-                        transform: `translate(-50%, -50%) scale(${2 ** Math.floor(Math.log2(stadiumMapZoom))})`,
-                      }}
-                    >
-                      <span className={`block rounded-full border-white shadow-[0_0_4px_rgba(0,0,0,0.8)] transition-all duration-200 ${selectedStadium === stadiumIndex ? 'h-3.5 w-3.5 border-2 bg-red-500 ring-2 ring-yellow-300' : 'h-2 w-2 border bg-red-500 ring-1 ring-black/60'}`} />
-                    </button>
-                  );
-                })}
-                <a
-                  href="https://www.openstreetmap.org/copyright"
-                  target="_blank"
-                  rel="noreferrer"
-                  onPointerDown={(event) => event.stopPropagation()}
-                  className="absolute bottom-1 left-1 z-20 rounded bg-white/90 px-1.5 py-0.5 text-[10px] text-[#333] shadow"
-                >
-                  © OpenStreetMap
-                </a>
-              </>
-            );
-          })()}
-          {stadiumMapView === 'world' && visitedStadiums.map((stadium, index) => (
-            <button
-              key={stadium.name}
-              type="button"
-              onClick={() => setSelectedStadium(index)}
-              onPointerDown={(event) => event.stopPropagation()}
-              aria-label={`${stadium.name}, ${stadium.city}, ${stadium.country}`}
-              aria-pressed={selectedStadium === index}
-              title={`${stadium.name} - ${stadium.city}`}
-              className="absolute z-10 flex h-2 w-2 items-center justify-center rounded-full transition-transform hover:scale-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              style={{
-                left: `${((stadium.lon + 180) / 360) * 100}%`,
-                top: `${((90 - stadium.lat) / 180) * 100}%`,
-                transform: 'translate(-50%, -50%)',
-              }}
-            >
-              <span className={`block rounded-full border-white shadow-[0_0_3px_rgba(0,0,0,0.9)] transition-all duration-200 ${selectedStadium === index ? 'h-3 w-3 border-2 bg-red-500 ring-2 ring-red-300/70' : 'h-[3px] w-[3px] border-[0.5px] bg-red-500'}`} />
-            </button>
-          ))}
+              })}
+            </>
+          ) : null}
         </div>
       ) : (
         <button
@@ -444,43 +433,48 @@ export default function App() {
           onClick={() => {
             setStadiumMapZoom(1);
             setStadiumMapOffset({ x: 0, y: 0 });
+            showStadiumMapView('world');
             setIsStadiumMapExpanded(true);
           }}
           aria-label="Agrandir la carte interactive des stades visités"
           className="absolute inset-0 z-0 cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-violet-300"
         >
           <img src="/world-map.svg" alt="" aria-hidden="true" className="h-full w-full" />
+          {renderCountryHighlights(false)}
         </button>
       )}
-      {!expanded && visitedStadiums.map((stadium, index) => (
-        <button
-          key={stadium.name}
-          type="button"
-          onClick={() => setSelectedStadium(index)}
-          aria-label={`${stadium.name}, ${stadium.city}, ${stadium.country}`}
-          aria-pressed={selectedStadium === index}
-          title={`${stadium.name} - ${stadium.city}`}
-          className="absolute z-10 flex h-2 w-2 items-center justify-center rounded-full transition-transform hover:scale-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-          style={{
-            left: `${((stadium.lon + 180) / 360) * 100}%`,
-            top: `${((90 - stadium.lat) / 180) * 100}%`,
-            transform: 'translate(-50%, -50%)',
-          }}
-        >
-          <span className={`block rounded-full border-white shadow-[0_0_3px_rgba(0,0,0,0.9)] transition-all duration-200 ${selectedStadium === index ? 'h-3 w-3 border-2 bg-red-500 ring-2 ring-red-300/70' : 'h-[3px] w-[3px] border-[0.5px] bg-red-500'}`} />
-        </button>
-      ))}
+      <style jsx global>{`
+        @keyframes map-zoom-enter {
+          from { opacity: 0; scale: 0.6; }
+          to { opacity: 1; scale: 1; }
+        }
+        .map-zoom-enter { animation: map-zoom-enter 0.45s ease-out; }
+      `}</style>
+      {expanded && stadiumMapView === 'world' && (
+        <p className="pointer-events-none absolute left-3 top-3 z-20 rounded-lg border border-white/20 bg-[#150d21]/90 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
+          {hoveredCountry
+            ? `${countryFlags[hoveredCountry]} ${translate(hoveredCountry, language)} · ${visitedStadiums.filter((stadium) => stadium.country === hoveredCountry).length} ${translate('stades', language)} · ${translate('Cliquer pour agrandir', language)}`
+            : translate('Survolez un pays en surbrillance', language)}
+        </p>
+      )}
+      {expanded && stadiumMapView !== 'world' && (
+        <p className="pointer-events-none absolute left-3 top-3 z-20 rounded-lg border border-white/20 bg-[#150d21]/90 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
+          {countryFlags[stadiumMapView]} {translate(stadiumMapView, language)}
+        </p>
+      )}
       {expanded && (
         <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-lg border border-white/20 bg-[#150d21]/95 p-1 shadow-lg">
-          <button
-            type="button"
-            onClick={switchStadiumMapView}
-            onPointerDown={(event) => event.stopPropagation()}
-            aria-label={stadiumMapView === 'world' ? 'Afficher la carte des stades de Santiago' : 'Revenir à la carte du monde'}
-            className="rounded px-2 py-2 text-xs font-semibold text-white hover:bg-violet-500/30"
-          >
-            {stadiumMapView === 'world' ? 'Santiago' : 'Monde'}
-          </button>
+          {stadiumMapView !== 'world' && (
+            <button
+              type="button"
+              onClick={() => showStadiumMapView('world')}
+              onPointerDown={(event) => event.stopPropagation()}
+              aria-label="Revenir à la carte du monde"
+              className="rounded px-2 py-2 text-xs font-semibold text-white hover:bg-violet-500/30"
+            >
+              ← Monde
+            </button>
+          )}
           <button
             type="button"
             onClick={() => zoomStadiumMap(-1)}
@@ -496,7 +490,7 @@ export default function App() {
             type="button"
             onClick={() => zoomStadiumMap(1)}
             onPointerDown={(event) => event.stopPropagation()}
-            disabled={stadiumMapZoom >= 4}
+            disabled={stadiumMapZoom >= stadiumMapMaxZoom}
             aria-label="Zoomer la carte"
             className="flex h-9 w-9 items-center justify-center rounded text-xl font-semibold text-white hover:bg-violet-500/30 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -1241,7 +1235,7 @@ const appContent = (
               <h2 id="expanded-stadium-map-title" className="text-sm font-bold uppercase tracking-wider text-[#d8b4fe] sm:text-base">
                 Carte interactive / Stades visités
               </h2>
-              <p className="mt-1 text-xs text-[#8e7dae]">Affichez la carte détaillée de Santiago, puis zoomez ou déplacez-la. Sélectionnez un marqueur pour afficher le stade.</p>
+              <p className="mt-1 text-xs text-[#8e7dae]">Survolez un pays en surbrillance et cliquez dessus pour afficher sa carte, puis sélectionnez un stade. Zoomez ou déplacez la carte si besoin.</p>
             </div>
             <button
               type="button"
