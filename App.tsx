@@ -179,6 +179,10 @@ export default function App() {
   const [selectedGallerySlide, setSelectedGallerySlide] = useState<number | null>(null);
   const [showDiplomas, setShowDiplomas] = useState(false);
   const [showPhotoGallery, setShowPhotoGallery] = useState(false);
+  const [galleryPreview, setGalleryPreview] = useState(() => photoGalleryImages.slice(0, 4));
+  useEffect(() => {
+    setGalleryPreview([...photoGalleryImages].sort(() => Math.random() - 0.5).slice(0, 4));
+  }, []);
   const [showLegalNotices, setShowLegalNotices] = useState(false);
   const [showCv, setShowCv] = useState(false);
   const [showMethod, setShowMethod] = useState(false);
@@ -1083,11 +1087,11 @@ const appContent = (
     </section>
     {/* CARD 4: MON HISTORIQUE */}
     <section className="order-5 lg:col-span-4 bg-[#150d21] border border-[#261838] rounded-lg p-4 pb-2 shadow-xl flex flex-col">
-      <div>
+      <div className="flex flex-1 flex-col">
         <h2 className="text-[#c084fc] font-bold text-xs tracking-wider uppercase border-b border-[#261838] pb-1.5 mb-3">MON HISTORIQUE</h2>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="flex-1 overflow-x-auto">
+          <table className="h-full w-full text-left text-sm">
             <thead>
               <tr className="text-[#8e7dae] border-b border-[#261838]">
                 <th className="pb-2">Année</th>
@@ -1182,6 +1186,11 @@ const appContent = (
         <p className="mt-3 text-center text-xs font-semibold leading-relaxed text-[#e2d9f3]">
           POV : donner vie aux maillots chiliens
         </p>
+        <div className="mt-3 grid w-full flex-1 grid-cols-2 gap-2 min-h-[10rem]">
+          {galleryPreview.map((photo) => (
+            <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" className="h-full w-full rounded-md border border-[#261838] object-cover" />
+          ))}
+        </div>
         <button
           type="button"
           onClick={() => setShowPhotoGallery(true)}
