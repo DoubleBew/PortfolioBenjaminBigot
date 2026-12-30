@@ -259,6 +259,8 @@ export default function App() {
     description.length > 40 ? `${description.slice(0, 37)}...` : description;
 
   const stadiumMapMaxZoom = stadiumMapView === 'world' ? 8 : 12;
+  const isSantiagoStadium = (stadium: { city: string }) => stadium.city.includes('Santiago');
+  const santiagoCenter = { lat: -33.46, lon: -70.65 };
 
   const zoomStadiumMap = (direction: 1 | -1) => {
     const factor = direction === 1 ? 1.5 : 1 / 1.5;
@@ -398,7 +400,7 @@ export default function App() {
                 draggable={false}
                 className="map-zoom-enter absolute inset-0 h-full w-full select-none"
               />
-              {visitedStadiums.map((stadium, index) => ({ stadium, index })).filter(({ stadium }) => stadium.country === stadiumMapView).map(({ stadium, index }) => {
+              {visitedStadiums.map((stadium, index) => ({ stadium, index })).filter(({ stadium }) => (stadiumMapView === 'Santiago' ? isSantiagoStadium(stadium) : stadium.country === stadiumMapView && !isSantiagoStadium(stadium))).map(({ stadium, index }) => {
                 const view = countryViews[stadiumMapView];
                 const pixelsPerDegree = 500 / view.height;
                 const x = 500 + (stadium.lon - view.lon) * pixelsPerDegree * Math.cos(view.lat * Math.PI / 180);
@@ -424,6 +426,29 @@ export default function App() {
                   </button>
                 );
               })}
+              {stadiumMapView === 'Chili' && (() => {
+                const view = countryViews.Chili;
+                const pixelsPerDegree = 500 / view.height;
+                const x = 500 + (santiagoCenter.lon - view.lon) * pixelsPerDegree * Math.cos(view.lat * Math.PI / 180);
+                const y = 250 - (santiagoCenter.lat - view.lat) * pixelsPerDegree;
+
+                return (
+                  <button
+                    type="button"
+                    onClick={() => showStadiumMapView('Santiago')}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    aria-label="Afficher la carte de Santiago"
+                    className="map-zoom-enter absolute z-10 whitespace-nowrap rounded-full border border-yellow-300 bg-[#150d21]/95 px-3 py-1 text-xs font-bold text-yellow-300 shadow-lg hover:bg-yellow-300 hover:text-[#150d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                    style={{
+                      left: `${x / 10}%`,
+                      top: `${y / 5}%`,
+                      transform: `translate(-50%, -50%) scale(${1 / stadiumMapZoom})`,
+                    }}
+                  >
+                    Santiago
+                  </button>
+                );
+              })()}
             </>
           ) : null}
         </div>
@@ -459,7 +484,7 @@ export default function App() {
       )}
       {expanded && stadiumMapView !== 'world' && (
         <p className="pointer-events-none absolute left-3 top-3 z-20 rounded-lg border border-white/20 bg-[#150d21]/90 px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
-          {countryFlags[stadiumMapView]} {translate(stadiumMapView, language)}
+          {countryFlags[stadiumMapView === 'Santiago' ? 'Chili' : stadiumMapView]} {stadiumMapView === 'Santiago' ? 'Santiago' : translate(stadiumMapView, language)}
         </p>
       )}
       {expanded && (
@@ -467,12 +492,12 @@ export default function App() {
           {stadiumMapView !== 'world' && (
             <button
               type="button"
-              onClick={() => showStadiumMapView('world')}
+              onClick={() => showStadiumMapView(stadiumMapView === 'Santiago' ? 'Chili' : 'world')}
               onPointerDown={(event) => event.stopPropagation()}
-              aria-label="Revenir à la carte du monde"
+              aria-label={stadiumMapView === 'Santiago' ? 'Revenir à la carte du Chili' : 'Revenir à la carte du monde'}
               className="rounded px-2 py-2 text-xs font-semibold text-white hover:bg-violet-500/30"
             >
-              ← Monde
+              {stadiumMapView === 'Santiago' ? '← Chili' : '← Monde'}
             </button>
           )}
           <button
