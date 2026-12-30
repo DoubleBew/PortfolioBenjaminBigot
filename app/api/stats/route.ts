@@ -9,6 +9,11 @@ function formatCount(count: number): string {
   return count >= 1000 ? `${(count / 1000).toFixed(1)}K` : String(count);
 }
 
+const ONE_DAY = 86400;
+
+// La route reste dynamique ; seul le resultat des appels externes est mis en cache 24 h
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const stats = {
     tiktok: {
@@ -33,7 +38,7 @@ export async function GET() {
     const ttRes = await fetch('https://countik.com/api/user/exist/jour.de.stade', {
       headers: { 'User-Agent': 'Mozilla/5.0' },
       signal: controller.signal,
-      next: { revalidate: 300 },
+      next: { revalidate: ONE_DAY },
     });
 
     if (ttRes.ok) {
@@ -43,6 +48,21 @@ export async function GET() {
       }
       if (typeof ttData.heartCount === 'number' && Number.isFinite(ttData.heartCount) && ttData.heartCount >= 0) {
         stats.tiktok.likes = formatCount(ttData.heartCount);
+      }
+    }
+
+    // Instagram n'a pas d'API publique : necessite un jeton Meta (variable INSTAGRAM_ACCESS_TOKEN)
+    const igToken = process.env.INSTAGRAM_ACCESS_TOKEN;
+    if (igToken) {
+      const igRes = await fetch(
+        `https://graph.instagram.com/me?fields=followers_count&access_token=${encodeURIComponent(igToken)}`,
+        { signal: controller.signal, next: { revalidate: ONE_DAY } },
+      );
+      if (igRes.ok) {
+        const igData = (await igRes.json()) as { followers_count?: number };
+        if (typeof igData.followers_count === 'number' && Number.isFinite(igData.followers_count) && igData.followers_count >= 0) {
+          stats.instagram.followers = String(igData.followers_count);
+        }
       }
     }
 
