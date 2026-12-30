@@ -680,6 +680,15 @@ const appContent = (
         className="mx-auto max-w-4xl overflow-hidden rounded-xl border border-violet-400/30 bg-[#2d1f47] shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
+        <div className="relative">
+        <button
+          type="button"
+          onClick={() => setSelectedGallerySlide(null)}
+          aria-label="Fermer"
+          className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/60 text-2xl leading-none text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+        >
+          ×
+        </button>
         <div className={`relative mx-auto overflow-hidden         ${![1, 5].includes(selectedGallerySlide) ? 'h-[min(55vh,440px)] w-full' : 'w-fit max-w-full'}`}>
                   {selectedGallerySlide === 0 && <FlagBackdrop />}
           <img
@@ -692,6 +701,7 @@ const appContent = (
           <h1 className="absolute inset-x-0 bottom-0 p-5 text-2xl font-bold text-white drop-shadow-lg sm:p-8 sm:text-4xl">
             {gallerySlides[selectedGallerySlide].title}
           </h1>
+        </div>
         </div>
         <div className="border-t border-violet-400/20 bg-[#0f1021] p-5 sm:p-8">
           <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-violet-300">
