@@ -178,6 +178,7 @@ export default function App() {
   const [showDiplomas, setShowDiplomas] = useState(false);
   const [showPhotoGallery, setShowPhotoGallery] = useState(false);
   const [showLegalNotices, setShowLegalNotices] = useState(false);
+  const [showCv, setShowCv] = useState(false);
   const [showMethod, setShowMethod] = useState(false);
   const [selectedPhotoGalleryImage, setSelectedPhotoGalleryImage] = useState<number | null>(null);
   const diplomaPopoverRef = useRef<HTMLDivElement | null>(null);
@@ -211,13 +212,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (selectedGallerySlide !== null || showPhotoGallery || showLegalNotices) return;
+    if (selectedGallerySlide !== null || showPhotoGallery || showLegalNotices || showCv) return;
 
     const galleryTimer = setTimeout(() => {
       setActiveGallerySlide((current) => (current + 1) % gallerySlides.length);
     }, 5000);
     return () => clearTimeout(galleryTimer);
-  }, [activeGallerySlide, gallerySlides.length, selectedGallerySlide, showLegalNotices, showPhotoGallery]);
+  }, [activeGallerySlide, gallerySlides.length, selectedGallerySlide, showLegalNotices, showPhotoGallery, showCv]);
 
   useEffect(() => {
     if (selectedPhotoGalleryImage === null) return;
@@ -614,8 +615,9 @@ const appContent = (
           setSelectedGallerySlide(null);
           setShowPhotoGallery(false);
           setShowLegalNotices(false);
+          setShowCv(false);
         }}
-        className={`${!showPhotoGallery && !showLegalNotices && selectedGallerySlide === null ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
+        className={`${!showPhotoGallery && !showLegalNotices && !showCv && selectedGallerySlide === null ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
       >
         Vue d&apos;ensemble
       </button>
@@ -624,6 +626,19 @@ const appContent = (
         onClick={() => {
           setSelectedGallerySlide(null);
           setShowPhotoGallery(false);
+          setShowLegalNotices(false);
+          setShowCv(true);
+        }}
+        className={`${showCv ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
+      >
+        Historique détaillé
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedGallerySlide(null);
+          setShowPhotoGallery(false);
+          setShowCv(false);
           setShowLegalNotices(true);
         }}
         className={`${showLegalNotices ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
@@ -721,6 +736,17 @@ const appContent = (
         </div>
       </article>
     </main>
+  ) : showCv ? (
+  <main className="flex-1 rounded-xl border border-violet-500/30 bg-[#0f1021] p-4 shadow-xl sm:p-6">
+    <div className="mx-auto max-w-4xl">
+      <h1 className="border-b border-violet-400/20 pb-3 text-xl font-bold text-white sm:text-2xl">Historique détaillé</h1>
+      <img
+        src={language === 'ES' ? '/cv/cv-es.png' : '/cv/cv-fr.png'}
+        alt="CV Benjamin Bigot"
+        className="mt-5 block h-auto w-full rounded-lg border border-violet-400/30 bg-white shadow-2xl"
+      />
+    </div>
+  </main>
   ) : showLegalNotices ? (
   <main className="flex-1 rounded-xl border border-violet-500/30 bg-[#0f1021] p-4 shadow-xl sm:p-6">
     <div className="mx-auto max-w-4xl">
@@ -1147,7 +1173,7 @@ const appContent = (
     </section>
   </main>
   )}
-      {selectedGallerySlide === null && !showPhotoGallery && !showLegalNotices && (
+      {selectedGallerySlide === null && !showPhotoGallery && !showLegalNotices && !showCv && (
         <footer className="mt-4 border-t border-[#261838] py-4 text-center text-xs text-[#8e7dae]">
           © 2026 Benjamin Bigot — Tous droits réservés. Photos et contenus originaux.
         </footer>

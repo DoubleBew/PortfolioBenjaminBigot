@@ -9,6 +9,8 @@ export const spanishTranslations: Record<string, string> = {
   'STATS RÉSEAUX SOCIAUX': 'ESTADÍSTICAS DE REDES SOCIALES',
   'Galerie': 'Galería',
   'Mentions légales': 'Aviso legal',
+  'Historique détaillé': 'Historial detallado',
+  'CV Benjamin Bigot': 'CV de Benjamin Bigot',
   'Infos': 'Información',
   'Mes photos': 'Mis fotos',
   "Cliquez sur une photo pour l'afficher en grand.": 'Haz clic en una foto para verla en grande.',
