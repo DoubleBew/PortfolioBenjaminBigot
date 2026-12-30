@@ -47,6 +47,7 @@ export const spanishTranslations: Record<string, string> = {
   'Agrandir la carte interactive des stades visités': 'Ampliar el mapa interactivo de estadios visitados',
   'Afficher la carte des stades de Santiago': 'Mostrar el mapa de los estadios de Santiago',
   'Revenir à la carte du monde': 'Volver al mapa del mundo',
+  'Photo : ': 'Foto: ',
   'Revenir à la carte du Chili': 'Volver al mapa de Chile',
   'Afficher la carte de Santiago': 'Mostrar el mapa de Santiago',
   '← Monde': '← Mundo',
