@@ -795,6 +795,8 @@ const appContent = (
             Téléphone : <a className="text-violet-300 hover:text-white" href="tel:+33635263323">06 35 26 33 23</a>
             <br />
             E-mail : <a className="text-violet-300 hover:text-white" href="mailto:ben.bigot@live.fr">ben.bigot@live.fr</a>
+                        <br />
+                        E-mail : <a className="text-violet-300 hover:text-white" href="mailto:jour.de.stade@gmail.com">jour.de.stade@gmail.com</a>
           </p>
         </section>
 
@@ -913,6 +915,9 @@ const appContent = (
           <div className="flex justify-between items-center py-1 border-b border-[#1c112e]">
             <span className="text-[#e2d9f3] flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-[#a855f7]"/> ben.bigot@live.fr</span>
           </div>
+                     <div className="flex justify-between items-center py-1 border-b border-[#1c112e]">
+                       <span className="text-[#e2d9f3] flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-[#a855f7]"/> jour.de.stade@gmail.com</span>
+                     </div>
           <div className="flex justify-between items-center py-1">
             <span className="text-[#e2d9f3] flex items-center gap-2">
               <Compass className="w-3.5 h-3.5 text-[#a855f7]"/>
