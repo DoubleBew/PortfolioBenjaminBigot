@@ -12,4 +12,5 @@ export const countryViews: Record<string, { lon: number; lat: number; height: nu
   Chili : { lon: -70, lat: -28, height: 24, image: '/maps/chili.svg' },
   Italie : { lon: 12.5, lat: 42, height: 13, image: '/maps/italie.svg' },
   Bulgarie : { lon: 25.2, lat: 42.7, height: 5.5, image: '/maps/bulgarie.svg' },
+  Santiago : { lon: -70.625, lat: -33.5, height: 0.22, image: '/maps/santiago.svg' },
 };
