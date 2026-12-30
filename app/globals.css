@@ -28,6 +28,13 @@
   50% { transform: translateY(10px) rotate(5deg) skewY(-2deg); }
 }
 
+.logo-swing { animation: logo-swing 6s ease-in-out infinite; }
+
+@keyframes logo-swing {
+  0%, 100% { transform: perspective(900px) rotateY(40deg); }
+  50% { transform: perspective(900px) rotateY(-40deg); }
+}
+
 .flag-strip { animation: flag-ripple 2.4s ease-in-out infinite; }
 
 @keyframes flag-ripple {
@@ -47,6 +54,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flag-float-a, .flag-float-b, .flag-shine, .flag-strip { animation: none; }
+  .flag-float-a, .flag-float-b, .flag-shine, .flag-strip, .logo-swing { animation: none; }
   .logo-marquee-track { animation: none; }
 }

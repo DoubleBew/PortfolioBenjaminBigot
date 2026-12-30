@@ -796,7 +796,7 @@ const appContent = (
           <img
             src={gallerySlides[selectedGallerySlide].image}
             alt=""
-                    className={`relative block ${selectedGallerySlide === 0 ? 'h-full w-full object-contain object-center p-12 pb-20 drop-shadow-2xl' : ![0, 1, 5].includes(selectedGallerySlide) ? 'h-full w-full object-cover object-center' : 'max-h-[min(55vh,440px)] max-w-full'}`}
+                    className={`relative block ${selectedGallerySlide === 0 ? 'h-full w-full logo-swing object-contain object-center p-12 pb-20 drop-shadow-2xl' : ![0, 1, 5].includes(selectedGallerySlide) ? 'h-full w-full object-cover object-center' : 'max-h-[min(55vh,440px)] max-w-full'}`}
           />
           {selectedGallerySlide !== 0 && <div className="absolute inset-0 bg-[#0f1021]/30" />}
           <div className={`absolute inset-0 bg-gradient-to-t ${selectedGallerySlide === 0 ? 'from-[#2d1f47]/90 via-transparent via-40% to-transparent' : 'from-[#2d1f47] via-[#2d1f47]/40 to-[#0f1021]/10'}`} />
@@ -1008,7 +1008,7 @@ const appContent = (
           <img
             src={gallerySlides[activeGallerySlide].image}
             alt=""
-            className={`absolute inset-0 h-full w-full ${activeGallerySlide < 2 ? `object-contain ${activeGallerySlide === 0 ? 'object-center p-10 pb-28 drop-shadow-2xl' : 'object-center'}` : 'object-cover object-center'}`}
+            className={`absolute inset-0 h-full w-full ${activeGallerySlide < 2 ? `object-contain ${activeGallerySlide === 0 ? 'logo-swing object-center p-10 pb-28 drop-shadow-2xl' : 'object-center'}` : 'object-cover object-center'}`}
           />
           <span aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t ${activeGallerySlide === 0 ? 'from-[#0b0713]/90 via-transparent via-45% to-transparent' : 'from-[#0b0713]/90 via-[#0b0713]/35 to-black/10'}`} />
         </button>
