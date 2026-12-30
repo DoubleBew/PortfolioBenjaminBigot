@@ -383,7 +383,9 @@ export default function App() {
           alt={stadiumName}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="aspect-[16/9] w-full object-cover"
+          draggable={false}
+          onContextMenu={(event) => event.preventDefault()}
+          className="aspect-[16/9] w-full select-none object-cover"
         />
         <figcaption className="bg-[#0f1021] px-2 py-1 text-right text-[10px] text-[#8e7dae]">
           Photo : <a href={photo.page} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Wikimedia Commons</a>
@@ -1188,7 +1190,7 @@ const appContent = (
         </p>
         <div className="mt-3 grid w-full flex-1 grid-cols-2 gap-2 min-h-[10rem]">
           {galleryPreview.map((photo) => (
-            <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" className="h-full w-full rounded-md border border-[#261838] object-cover" />
+            <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" draggable={false} onContextMenu={(event) => event.preventDefault()} className="h-full w-full select-none rounded-md border border-[#261838] object-cover" />
           ))}
         </div>
         <button
