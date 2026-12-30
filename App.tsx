@@ -4,71 +4,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Phone, Mail, Compass, Instagram, Globe, MessageSquare } from 'lucide-react';
 import { translate, type Language } from './translations';
 
-type SocialStats = {
-  tiktokFollowers: string;
-  tiktokLikes: string;
-  tiktokViews: string;
-  instaFollowers: string;
-  instaViews: string;
-};
-
-function SocialStatsPanel({ stats, language, className }: { stats: SocialStats; language: Language; className: string }) {
-  return (
-    <section className={`${className} rounded-lg border border-[#261838] bg-[#150d21] p-4 shadow-xl`}>
-      <div className="flex items-center justify-between border-b border-[#261838] pb-1.5 mb-3">
-        <h2 className="text-[#c084fc] font-bold text-xs tracking-wider uppercase">{translate('STATS RÉSEAUX SOCIAUX', language)}</h2>
-        <span className="flex items-center gap-1 text-[9px] text-[#34d399] font-bold bg-[#0b0713] px-1.5 py-0.5 rounded border border-[#261838]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse"></span> {translate('LIVE', language)}
-        </span>
-      </div>
-      <p className="text-[#8e7dae] font-bold uppercase text-[10px] mb-2.5">{translate('MÉDIAS « JOUR DE STADE »', language)}</p>
-      <div className="bg-[#0b0713] p-3 rounded-lg border border-[#261838] mb-3 space-y-1.5">
-        <div className="flex items-center justify-between border-b border-[#1c112e] pb-1.5 mb-1">
-          <div className="flex items-center gap-1.5 text-pink-400 font-bold text-xs">
-            <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-              <path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.245V2h-3.445v13.672a2.896 2.896 0 0 1-5.201 1.743l-.002-.001.002.001a2.895 2.895 0 0 1 3.183-4.51v-3.5a6.329 6.329 0 0 0-5.394 2.115 6.34 6.34 0 0 0 1.05 8.92 6.326 6.326 0 0 0 8.807-1.743c.094-.148.18-.3.258-.456V9.13a8.216 8.216 0 0 0 4.512 1.348V7.032a4.79 4.79 0 0 1-1.003-.346z"/>
-            </svg>
-            <span>TikTok</span>
-          </div>
-          <span className="text-[10px] text-[#8e7dae]">@jour.de.stade</span>
-        </div>
-        <div className="flex justify-between py-0.5 border-b border-[#1c112e]">
-          <span className="text-[#e2d9f3]">{translate('Abonnés', language)}</span>
-          <span className="text-[#c084fc] font-semibold">{stats.tiktokFollowers || '432'}</span>
-        </div>
-        <div className="flex justify-between py-0.5 border-b border-[#1c112e]">
-          <span className="text-[#e2d9f3]">{translate("J'aime", language)}</span>
-          <span className="text-[#fbbf24] font-bold">{stats.tiktokLikes || '9.0K'}</span>
-        </div>
-        <div className="flex justify-between py-0.5">
-          <span className="text-[#e2d9f3]">{translate('Vues', language)}</span>
-          <span className="text-[#38bdf8] font-bold">{stats.tiktokViews || '135.0K+'}</span>
-        </div>
-      </div>
-      <div className="bg-[#0b0713] p-3 rounded-lg border border-[#261838] space-y-1.5">
-        <div className="flex items-center justify-between border-b border-[#1c112e] pb-1.5 mb-1">
-          <div className="flex items-center gap-1.5 text-pink-500 font-bold text-xs">
-            <Instagram className="w-3.5 h-3.5" />
-            <span>Instagram</span>
-          </div>
-          <span className="text-[10px] text-[#8e7dae]">@jour_de_stade</span>
-        </div>
-        <div className="flex justify-between py-0.5 border-b border-[#1c112e]">
-          <span className="text-[#e2d9f3]">{translate('Abonnés', language)}</span>
-          <span className="text-[#c084fc] font-semibold">{stats.instaFollowers || '140'}</span>
-        </div>
-        <div className="flex justify-between py-0.5">
-          <span className="text-[#e2d9f3]">{translate('Vues', language)}</span>
-          <span className="text-[#38bdf8] font-bold">{stats.instaViews || '23.5K+'}</span>
-        </div>
-      </div>
-      <div className="border-t border-[#261838] pt-2.5 mt-3 text-[10px] text-[#8e7dae] text-center italic">
-        {translate('Création de contenu, montage & écriture', language)}
-      </div>
-    </section>
-  );
-}
-
 const FRANCE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='100' height='200' fill='#0055a4'/><rect x='100' width='100' height='200' fill='#fff'/><rect x='200' width='100' height='200' fill='#ef4135'/></svg>";
 const CHILE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='300' height='100' fill='#fff'/><rect y='100' width='300' height='100' fill='#d52b1e'/><rect width='100' height='100' fill='#0039a6'/><polygon fill='#fff' points='50,20 56.74,40.73 78.53,40.73 60.9,53.54 67.63,74.27 50,61.46 32.37,74.27 39.1,53.54 21.47,40.73 43.26,40.73'/></svg>";
 
@@ -243,7 +178,6 @@ export default function App() {
   const [showDiplomas, setShowDiplomas] = useState(false);
   const [showPhotoGallery, setShowPhotoGallery] = useState(false);
   const [showLegalNotices, setShowLegalNotices] = useState(false);
-  const [showSocialStats, setShowSocialStats] = useState(false);
   const [showMethod, setShowMethod] = useState(false);
   const [selectedPhotoGalleryImage, setSelectedPhotoGalleryImage] = useState<number | null>(null);
   const diplomaPopoverRef = useRef<HTMLDivElement | null>(null);
@@ -254,13 +188,6 @@ export default function App() {
   const [stadiumMapOffset, setStadiumMapOffset] = useState({ x: 0, y: 0 });
   const stadiumMapDrag = useRef<{ pointerId: number; x: number; y: number; offsetX: number; offsetY: number } | null>(null);
   const stadiumMapViewport = useRef<HTMLDivElement | null>(null);
-  const [liveStats, setLiveStats] = useState<SocialStats>({
-    tiktokFollowers: '432',
-    tiktokLikes: '9.0K',
-    tiktokViews: '135.0K+',
-    instaFollowers: '140',
-    instaViews: '23.5K+',
-  });
   const localizeNode = (node: React.ReactNode): React.ReactNode => {
     if (typeof node === 'string') return translate(node, language);
     if (Array.isArray(node)) return node.map(localizeNode);
@@ -284,13 +211,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (selectedGallerySlide !== null || showPhotoGallery || showLegalNotices || showSocialStats) return;
+    if (selectedGallerySlide !== null || showPhotoGallery || showLegalNotices) return;
 
     const galleryTimer = setTimeout(() => {
       setActiveGallerySlide((current) => (current + 1) % gallerySlides.length);
     }, 5000);
     return () => clearTimeout(galleryTimer);
-  }, [activeGallerySlide, gallerySlides.length, selectedGallerySlide, showLegalNotices, showPhotoGallery, showSocialStats]);
+  }, [activeGallerySlide, gallerySlides.length, selectedGallerySlide, showLegalNotices, showPhotoGallery]);
 
   useEffect(() => {
     if (selectedPhotoGalleryImage === null) return;
@@ -579,30 +506,6 @@ export default function App() {
     </div>
   );
 
-// Synchro automatique des stats en direct
-useEffect(() => {
-const fetchStats = () => {
-fetch('/api/stats')
-.then((res) => res.json())
-.then((data) => {
-if (data?.tiktok) {
-setLiveStats({
-tiktokFollowers: data.tiktok.followers || '432',
-tiktokLikes: data.tiktok.likes || '9.0K',
-tiktokViews: data.tiktok.views || '135.0K+',
-instaFollowers: data.instagram?.followers || '140',
-instaViews: data.instagram?.views || '23.5K+'
-});
-}
-})
-.catch(() => {});
-};
-
-fetchStats();
-const interval = setInterval(fetchStats, 86400000); // Rafraîchit une fois par jour
-return () => clearInterval(interval);
-}, []);
-
 const formatDate = (date: Date) => {
 const day = String(date.getDate()).padStart(2, '0');
 const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -705,9 +608,8 @@ const appContent = (
           setSelectedGallerySlide(null);
           setShowPhotoGallery(false);
           setShowLegalNotices(false);
-          setShowSocialStats(false);
         }}
-        className={`${!showPhotoGallery && !showLegalNotices && !showSocialStats && selectedGallerySlide === null ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
+        className={`${!showPhotoGallery && !showLegalNotices && selectedGallerySlide === null ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
       >
         Vue d&apos;ensemble
       </button>
@@ -716,19 +618,6 @@ const appContent = (
         onClick={() => {
           setSelectedGallerySlide(null);
           setShowPhotoGallery(false);
-          setShowLegalNotices(false);
-          setShowSocialStats(true);
-        }}
-        className={`${showSocialStats ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
-      >
-        {translate('Stats réseaux sociaux', language)}
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setSelectedGallerySlide(null);
-          setShowPhotoGallery(false);
-          setShowSocialStats(false);
           setShowLegalNotices(true);
         }}
         className={`${showLegalNotices ? 'text-[#fbbf24] border-b-2 border-[#fbbf24]' : 'hover:text-white'} pb-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300`}
@@ -881,22 +770,6 @@ const appContent = (
           </p>
         </section>
       </div>
-    </div>
-  </main>
-  ) : showSocialStats ? (
-  <main className="flex-1 rounded-xl border border-violet-500/30 bg-[#0f1021] p-4 shadow-xl sm:p-6">
-    <div className="mx-auto max-w-2xl">
-      <SocialStatsPanel 
-        stats={{
-          tiktokFollowers: '432',
-          tiktokLikes: '9.0K',
-          tiktokViews: '135.0K+',
-          instaFollowers: '140',
-          instaViews: '23.5K+'
-        }}
-        language={language}
-        className="flex flex-col justify-between"
-      />
     </div>
   </main>
   ) : (
@@ -1256,7 +1129,7 @@ const appContent = (
     </section>
   </main>
   )}
-      {selectedGallerySlide === null && !showPhotoGallery && !showLegalNotices && !showSocialStats && (
+      {selectedGallerySlide === null && !showPhotoGallery && !showLegalNotices && (
         <footer className="mt-4 border-t border-[#261838] py-4 text-center text-xs text-[#8e7dae]">
           © 2026 Benjamin Bigot — Tous droits réservés. Photos et contenus originaux.
         </footer>
