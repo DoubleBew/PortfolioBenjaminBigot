@@ -72,11 +72,15 @@ function SocialStatsPanel({ stats, language, className }: { stats: SocialStats; 
 function FlagBackdrop() {
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-      <div className="absolute inset-y-0 left-0 w-1/2" style={{ background: 'linear-gradient(90deg, #0055a4 0 33.33%, #ffffff 33.33% 66.66%, #ef4135 66.66% 100%)' }} />
-      <div className="absolute inset-y-0 right-0 w-1/2" style={{ background: 'linear-gradient(180deg, #ffffff 0 50%, #d52b1e 50% 100%)' }} />
-      <div className="absolute left-1/2 top-0 flex h-1/2 w-[16.5%] items-center justify-center bg-[#0039a6] text-[clamp(14px,4vw,40px)] leading-none text-white">★</div>
-      <div className="absolute inset-y-0 left-[42%] w-[16%] bg-white/30 blur-2xl" />
-      <div className="absolute inset-0 bg-[#0b0713]/5" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#14102a] via-[#0e0b1d] to-[#1b0d18]" />
+      <div className="flag-float-a absolute -left-[6%] top-[8%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(90deg, #0055a4 0 33.33%, #ffffff 33.33% 66.66%, #ef4135 66.66% 100%)' }}>
+        <div className="flag-shine absolute inset-0" />
+      </div>
+      <div className="flag-float-b absolute -right-[6%] bottom-[10%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(180deg, #ffffff 0 50%, #d52b1e 50% 100%)' }}>
+        <div className="absolute left-0 top-0 flex h-1/2 w-[33%] items-center justify-center bg-[#0039a6] text-[clamp(14px,4vw,40px)] leading-none text-white">★</div>
+        <div className="flag-shine absolute inset-0" />
+      </div>
+      <div className="absolute left-1/2 top-1/2 h-[70%] w-[55%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-3xl" />
     </div>
   );
 }

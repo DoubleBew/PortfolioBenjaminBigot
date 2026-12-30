@@ -15,6 +15,31 @@
   to { transform: translateX(-50%); }
 }
 
+.flag-float-a { transform: rotate(-9deg); animation: flag-float-a 6s ease-in-out infinite; }
+.flag-float-b { transform: rotate(8deg); animation: flag-float-b 7s ease-in-out infinite; }
+
+@keyframes flag-float-a {
+  0%, 100% { transform: translateY(0) rotate(-9deg) skewY(-2deg); }
+  50% { transform: translateY(-10px) rotate(-6deg) skewY(2deg); }
+}
+
+@keyframes flag-float-b {
+  0%, 100% { transform: translateY(0) rotate(8deg) skewY(2deg); }
+  50% { transform: translateY(10px) rotate(5deg) skewY(-2deg); }
+}
+
+.flag-shine {
+  background: repeating-linear-gradient(100deg, rgba(255,255,255,0) 0 18%, rgba(255,255,255,0.28) 24%, rgba(0,0,0,0.18) 34%, rgba(255,255,255,0) 42%);
+  background-size: 200% 100%;
+  animation: flag-wave 5s linear infinite;
+}
+
+@keyframes flag-wave {
+  from { background-position: 0 0; }
+  to { background-position: -200% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .flag-float-a, .flag-float-b, .flag-shine { animation: none; }
   .logo-marquee-track { animation: none; }
 }
