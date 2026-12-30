@@ -69,10 +69,26 @@ function SocialStatsPanel({ stats, language, className }: { stats: SocialStats; 
   );
 }
 
+function FlagBackdrop() {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-[#14102a] via-[#0e0b1d] to-[#1b0d18]" />
+      <div className="flag-float-a absolute -left-[6%] top-[8%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(90deg, #0055a4 0 33.33%, #ffffff 33.33% 66.66%, #ef4135 66.66% 100%)' }}>
+        <div className="flag-shine absolute inset-0" />
+      </div>
+      <div className="flag-float-b absolute -right-[6%] bottom-[10%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(180deg, #ffffff 0 50%, #d52b1e 50% 100%)' }}>
+        <div className="absolute left-0 top-0 flex h-1/2 w-[33%] items-center justify-center bg-[#0039a6] text-[clamp(14px,4vw,40px)] leading-none text-white">★</div>
+        <div className="flag-shine absolute inset-0" />
+      </div>
+      <div className="absolute left-1/2 top-1/2 h-[70%] w-[55%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-3xl" />
+    </div>
+  );
+}
+
 export default function App() {
   const gallerySlides = [
     {
-      image: '/photos/presentation_jour_de_stade.jpg',
+      image: '/photos/logo-jds-slide.png',
       title: 'Pourquoi Jour de Stade ?',
       description: "Jour de Stade est né lors de mon voyage au Chili, où j'ai vécu un an. Ma passion pour le football m'a poussé à découvrir le plus de stades possible. Le but était alors de capturer les plus belles images possible avec mon appareil photo, et de faire des vidéos en format court sur TikTok et Instagram. Raconter le football chilien sous différentes formes : vidéos explicatives, trends, interactions. Les retours que j'ai reçus m'ont poussé à continuer. Ainsi, je peux partager ma passion initiale pour le football et faire découvrir ce championnat méconnu en Europe.",
       metadata: 'Réseaux sociaux / Monde / Jour de Stade',
@@ -754,14 +770,15 @@ const appContent = (
         className="mx-auto max-w-4xl overflow-hidden rounded-xl border border-violet-400/30 bg-[#2d1f47] shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className={`relative mx-auto overflow-hidden ${![0, 1, 5].includes(selectedGallerySlide) ? 'h-[min(55vh,440px)] w-full' : 'w-fit max-w-full'}`}>
+        <div className={`relative mx-auto overflow-hidden         ${![1, 5].includes(selectedGallerySlide) ? 'h-[min(55vh,440px)] w-full' : 'w-fit max-w-full'}`}>
+                  {selectedGallerySlide === 0 && <FlagBackdrop />}
           <img
             src={gallerySlides[selectedGallerySlide].image}
             alt=""
-            className={`block ${![0, 1, 5].includes(selectedGallerySlide) ? 'h-full w-full object-cover object-center' : 'max-h-[min(55vh,440px)] max-w-full'}`}
+                    className={`relative block ${selectedGallerySlide === 0 ? 'h-full w-full object-contain object-center p-6 pb-16 drop-shadow-2xl' : ![0, 1, 5].includes(selectedGallerySlide) ? 'h-full w-full object-cover object-center' : 'max-h-[min(55vh,440px)] max-w-full'}`}
           />
-          <div className="absolute inset-0 bg-[#0f1021]/30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#2d1f47] via-[#2d1f47]/40 to-[#0f1021]/10" />
+          {selectedGallerySlide !== 0 && <div className="absolute inset-0 bg-[#0f1021]/30" />}
+          <div className={`absolute inset-0 bg-gradient-to-t ${selectedGallerySlide === 0 ? 'from-[#2d1f47]/90 via-transparent via-40% to-transparent' : 'from-[#2d1f47] via-[#2d1f47]/40 to-[#0f1021]/10'}`} />
           <h1 className="absolute inset-x-0 bottom-0 p-5 text-2xl font-bold text-white drop-shadow-lg sm:p-8 sm:text-4xl">
             {gallerySlides[selectedGallerySlide].title}
           </h1>
@@ -958,7 +975,8 @@ const appContent = (
           aria-label={`Afficher les informations de ${gallerySlides[activeGallerySlide].title}`}
           className={`absolute inset-0 z-0 cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#c084fc] ${activeGallerySlide < 2 ? 'bg-[#0f1021]' : ''}`}
         >
-          {activeGallerySlide < 2 && (
+          {activeGallerySlide === 0 && <FlagBackdrop />}
+          {activeGallerySlide === 1 && (
             <span
               aria-hidden="true"
               className="absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-xl"
@@ -969,9 +987,9 @@ const appContent = (
           <img
             src={gallerySlides[activeGallerySlide].image}
             alt=""
-            className={`absolute inset-0 h-full w-full ${activeGallerySlide < 2 ? `object-contain ${activeGallerySlide === 0 ? 'object-top' : 'object-center'}` : 'object-cover object-center'}`}
+            className={`absolute inset-0 h-full w-full ${activeGallerySlide < 2 ? `object-contain ${activeGallerySlide === 0 ? 'object-center p-6 pb-24 drop-shadow-2xl' : 'object-center'}` : 'object-cover object-center'}`}
           />
-          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0b0713]/90 via-[#0b0713]/35 to-black/10" />
+          <span aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t ${activeGallerySlide === 0 ? 'from-[#0b0713]/90 via-transparent via-45% to-transparent' : 'from-[#0b0713]/90 via-[#0b0713]/35 to-black/10'}`} />
         </button>
         <div className="pointer-events-none relative z-10 p-4 pt-16">
           <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#d8b4fe]">
