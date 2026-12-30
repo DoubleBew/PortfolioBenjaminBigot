@@ -69,17 +69,38 @@ function SocialStatsPanel({ stats, language, className }: { stats: SocialStats; 
   );
 }
 
+const FRANCE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='100' height='200' fill='#0055a4'/><rect x='100' width='100' height='200' fill='#fff'/><rect x='200' width='100' height='200' fill='#ef4135'/></svg>";
+const CHILE_FLAG_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='300' height='100' fill='#fff'/><rect y='100' width='300' height='100' fill='#d52b1e'/><rect width='100' height='100' fill='#0039a6'/><polygon fill='#fff' points='50,20 56.74,40.73 78.53,40.73 60.9,53.54 67.63,74.27 50,61.46 32.37,74.27 39.1,53.54 21.47,40.73 43.26,40.73'/></svg>";
+
+// Le drapeau est decoupe en bandes verticales qui ondulent avec un decalage, comme dans le vent
+function WavingFlag({ svg, className }: { svg: string; className: string }) {
+  const strips = 20;
+  const image = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return (
+    <div className={`absolute flex aspect-[3/2] w-[42%] opacity-70 drop-shadow-2xl ${className}`}>
+      {Array.from({ length: strips }, (_, i) => (
+        <div
+          key={i}
+          className="flag-strip h-full flex-1"
+          style={{
+            backgroundImage: image,
+            backgroundSize: `${strips * 100}% 100%`,
+            backgroundPosition: `${(i / (strips - 1)) * 100}% 0`,
+            animationDelay: `${-i * 0.16}s`,
+            ['--amp' as string]: `${2 + i * 0.6}px`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function FlagBackdrop() {
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-[#14102a] via-[#0e0b1d] to-[#1b0d18]" />
-      <div className="flag-float-a absolute -right-[6%] bottom-[10%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(90deg, #0055a4 0 33.33%, #ffffff 33.33% 66.66%, #ef4135 66.66% 100%)' }}>
-        <div className="flag-shine absolute inset-0" />
-      </div>
-      <div className="flag-float-b absolute -left-[6%] top-[8%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(180deg, #ffffff 0 50%, #d52b1e 50% 100%)' }}>
-        <div className="absolute left-0 top-0 flex h-1/2 w-[33%] items-center justify-center bg-[#0039a6] text-[clamp(14px,4vw,40px)] leading-none text-white">★</div>
-        <div className="flag-shine absolute inset-0" />
-      </div>
+      <WavingFlag svg={FRANCE_FLAG_SVG} className="flag-float-a -right-[3%] bottom-[12%]" />
+      <WavingFlag svg={CHILE_FLAG_SVG} className="flag-float-b -left-[3%] top-[10%]" />
       <div className="absolute left-1/2 top-1/2 h-[70%] w-[55%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20 blur-3xl" />
     </div>
   );

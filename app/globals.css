@@ -28,6 +28,13 @@
   50% { transform: translateY(10px) rotate(5deg) skewY(-2deg); }
 }
 
+.flag-strip { animation: flag-ripple 2.4s ease-in-out infinite; }
+
+@keyframes flag-ripple {
+  0%, 100% { transform: translateY(calc(var(--amp, 6px) * -1)); filter: brightness(1.15); }
+  50% { transform: translateY(var(--amp, 6px)); filter: brightness(0.75); }
+}
+
 .flag-shine {
   background: repeating-linear-gradient(100deg, rgba(255,255,255,0) 0 18%, rgba(255,255,255,0.28) 24%, rgba(0,0,0,0.18) 34%, rgba(255,255,255,0) 42%);
   background-size: 200% 100%;
@@ -40,6 +47,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flag-float-a, .flag-float-b, .flag-shine { animation: none; }
+  .flag-float-a, .flag-float-b, .flag-shine, .flag-strip { animation: none; }
   .logo-marquee-track { animation: none; }
 }
