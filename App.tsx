@@ -73,10 +73,10 @@ function FlagBackdrop() {
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-[#14102a] via-[#0e0b1d] to-[#1b0d18]" />
-      <div className="flag-float-a absolute -left-[6%] top-[8%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(90deg, #0055a4 0 33.33%, #ffffff 33.33% 66.66%, #ef4135 66.66% 100%)' }}>
+      <div className="flag-float-a absolute -right-[6%] bottom-[10%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(90deg, #0055a4 0 33.33%, #ffffff 33.33% 66.66%, #ef4135 66.66% 100%)' }}>
         <div className="flag-shine absolute inset-0" />
       </div>
-      <div className="flag-float-b absolute -right-[6%] bottom-[10%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(180deg, #ffffff 0 50%, #d52b1e 50% 100%)' }}>
+      <div className="flag-float-b absolute -left-[6%] top-[8%] h-[46%] w-[52%] overflow-hidden rounded-sm opacity-60 shadow-2xl" style={{ background: 'linear-gradient(180deg, #ffffff 0 50%, #d52b1e 50% 100%)' }}>
         <div className="absolute left-0 top-0 flex h-1/2 w-[33%] items-center justify-center bg-[#0039a6] text-[clamp(14px,4vw,40px)] leading-none text-white">★</div>
         <div className="flag-shine absolute inset-0" />
       </div>
@@ -775,7 +775,7 @@ const appContent = (
           <img
             src={gallerySlides[selectedGallerySlide].image}
             alt=""
-                    className={`relative block ${selectedGallerySlide === 0 ? 'h-full w-full object-contain object-center p-6 pb-16 drop-shadow-2xl' : ![0, 1, 5].includes(selectedGallerySlide) ? 'h-full w-full object-cover object-center' : 'max-h-[min(55vh,440px)] max-w-full'}`}
+                    className={`relative block ${selectedGallerySlide === 0 ? 'h-full w-full object-contain object-center p-12 pb-20 drop-shadow-2xl' : ![0, 1, 5].includes(selectedGallerySlide) ? 'h-full w-full object-cover object-center' : 'max-h-[min(55vh,440px)] max-w-full'}`}
           />
           {selectedGallerySlide !== 0 && <div className="absolute inset-0 bg-[#0f1021]/30" />}
           <div className={`absolute inset-0 bg-gradient-to-t ${selectedGallerySlide === 0 ? 'from-[#2d1f47]/90 via-transparent via-40% to-transparent' : 'from-[#2d1f47] via-[#2d1f47]/40 to-[#0f1021]/10'}`} />
@@ -987,7 +987,7 @@ const appContent = (
           <img
             src={gallerySlides[activeGallerySlide].image}
             alt=""
-            className={`absolute inset-0 h-full w-full ${activeGallerySlide < 2 ? `object-contain ${activeGallerySlide === 0 ? 'object-center p-6 pb-24 drop-shadow-2xl' : 'object-center'}` : 'object-cover object-center'}`}
+            className={`absolute inset-0 h-full w-full ${activeGallerySlide < 2 ? `object-contain ${activeGallerySlide === 0 ? 'object-center p-10 pb-28 drop-shadow-2xl' : 'object-center'}` : 'object-cover object-center'}`}
           />
           <span aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t ${activeGallerySlide === 0 ? 'from-[#0b0713]/90 via-transparent via-45% to-transparent' : 'from-[#0b0713]/90 via-[#0b0713]/35 to-black/10'}`} />
         </button>
