@@ -198,7 +198,7 @@ export default function App() {
     'col-span-1 lg:col-span-5 aspect-[4/3]',
     'col-span-2 lg:col-span-3 aspect-[3/2]',
   ];
-  const [time, setTime] = useState<Date>(new Date());
+  const [time, setTime] = useState<Date | null>(null);
   const [language, setLanguage] = useState<Language>('FR');
   const [showFollowMenu, setShowFollowMenu] = useState<boolean>(false);
   const [activeGallerySlide, setActiveGallerySlide] = useState(0);
@@ -240,6 +240,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    setTime(new Date());
     const timer = setInterval(() => {
       setTime(new Date());
     }, 1000);
@@ -612,8 +613,8 @@ const appContent = (
 
     <div className="flex items-center gap-4 relative z-10">
       <div className="bg-[#0b0713] border border-[#261838] px-3 py-1 rounded text-center min-w-[100px]">
-        <div className="text-[10px] text-[#8e7dae]">{formatDate(time)}</div>
-        <div className="font-bold text-[#fbbf24] text-xs">{formatTime(time)}</div>
+        <div className="text-[10px] text-[#8e7dae]">{time ? formatDate(time) : '--/--/----'}</div>
+        <div className="font-bold text-[#fbbf24] text-xs">{time ? formatTime(time) : '--:--:--'}</div>
       </div>
 
       {/* Menu Bouton Me Suivre */}
@@ -1070,7 +1071,7 @@ const appContent = (
                   <td className="px-2 py-1 text-[#e2d9f3]">{stadium.city.split(', ').pop()}, {stadium.country.replace(' ', '\u00a0')} {countryFlags[stadium.country]}</td>
                   <td className="px-2 py-1">
                     <div className="flex flex-col items-end gap-1">
-                      <span className="font-semibold text-[#fbbf24]">~{capacity.toLocaleString('fr-FR')}</span>
+                      <span className="font-semibold text-[#fbbf24]">~{String(capacity).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f')}</span>
                       <span className="h-1 w-full min-w-[3rem] overflow-hidden rounded-full bg-[#261838]">
                         <span className="block h-full rounded-full bg-gradient-to-r from-[#a855f7] to-[#fbbf24]" style={{ width: `${Math.max(4, (capacity / 80000) * 100)}%` }} />
                       </span>
