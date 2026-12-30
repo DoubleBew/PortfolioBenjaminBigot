@@ -506,22 +506,28 @@ export default function App() {
     </div>
   );
 
+const parisParts = (date: Date) => {
+const parts = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Paris', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+}).formatToParts(date);
+const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+return { weekday: get('weekday'), day: get('day'), month: get('month'), year: get('year'), hour: get('hour'), minute: get('minute'), second: get('second') };
+};
+
 const formatDate = (date: Date) => {
-const day = String(date.getDate()).padStart(2, '0');
-const month = String(date.getMonth() + 1).padStart(2, '0');
-const year = date.getFullYear();
+const { day, month, year } = parisParts(date);
 return `${day}/${month}/${year}`;
 };
 
 const formatTime = (date: Date) => {
-const days = language === 'FR'
-  ? ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
-  : ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-const dayName = days[date.getDay()];
-const hours = String(date.getHours()).padStart(2, '0');
-const minutes = String(date.getMinutes()).padStart(2, '0');
-const seconds = String(date.getSeconds()).padStart(2, '0');
-return `${dayName} ${hours}:${minutes}:${seconds}`;
+const names: Record<string, [string, string]> = {
+  Sun: ['Dim', 'Dom'], Mon: ['Lun', 'Lun'], Tue: ['Mar', 'Mar'], Wed: ['Mer', 'Mié'],
+  Thu: ['Jeu', 'Jue'], Fri: ['Ven', 'Vie'], Sat: ['Sam', 'Sáb'],
+};
+const { weekday, hour, minute, second } = parisParts(date);
+const dayName = names[weekday]?.[language === 'FR' ? 0 : 1] ?? weekday;
+return `${dayName} ${hour}:${minute}:${second} (Paris)`;
 };
 
 const appContent = (
