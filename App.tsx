@@ -685,9 +685,11 @@ const appContent = (
           type="button"
           onClick={() => setSelectedGallerySlide(null)}
           aria-label="Fermer"
-          className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/60 text-2xl leading-none text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="group absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-violet-300/40 bg-[#1a1030]/70 text-white shadow-lg shadow-black/40 backdrop-blur-md transition duration-200 hover:scale-110 hover:border-[#fbbf24] hover:bg-[#fbbf24] hover:text-[#1a1030] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#fbbf24]"
         >
-          ×
+          <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
         <div className={`relative mx-auto overflow-hidden         ${![1, 5].includes(selectedGallerySlide) ? 'h-[min(55vh,440px)] w-full' : 'w-fit max-w-full'}`}>
                   {selectedGallerySlide === 0 && <FlagBackdrop />}
