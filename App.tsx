@@ -599,7 +599,7 @@ instaViews: data.instagram?.views || '23.5K+'
 };
 
 fetchStats();
-const interval = setInterval(fetchStats, 300000); // Rafraîchit toutes les 5 minutes
+const interval = setInterval(fetchStats, 86400000); // Rafraîchit une fois par jour
 return () => clearInterval(interval);
 }, []);
 
